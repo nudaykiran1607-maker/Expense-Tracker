@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">ExpenseTracker</span>
+            <span class="brand-subtitle">Personal Finance</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-section-label">Menu</p>
+        <a href="#overview" class="nav-link active" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Dashboard Overview</span>
+        </a>
+        <a href="#add-transaction" class="nav-link" data-section="add-transaction">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v8M8 12h8" stroke-linecap="round"/>
+          </svg>
+          <span>Add Transaction</span>
+        </a>
+        <a href="#category-breakdown" class="nav-link" data-section="category-breakdown">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83" stroke-linecap="round"/>
+            <path d="M22 12A10 10 0 0 0 12 2v10z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Expense Breakdown</span>
+        </a>
+        <a href="#transaction-history" class="nav-link" data-section="transaction-history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke-linecap="round"/>
+          </svg>
+          <span>Transaction History</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="health-card">
+          <div class="health-status-row">
+            <span class="status-dot" id="healthDot"></span>
+            <span class="health-title" id="healthLabel">System Healthy</span>
+          </div>
+          <p class="health-desc">SQLite storage active</p>
+          <a href="/health" target="_blank" rel="noopener" class="health-link">Check /health &rarr;</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title">Personal Expense Tracker</h1>
+            <p class="page-subtitle">Track your income, control your spending, and monitor your balance.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline-green" id="quickIncomeBtn">+ Add Income</button>
+          <button type="button" class="btn btn-primary" id="quickExpenseBtn">+ Add Expense</button>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Summary Cards -->
+        <section id="overview" class="summary-grid" aria-label="Financial Summary">
+          <article class="summary-card card-income">
+            <div class="summary-card-top">
+              <span class="summary-label">Total Income</span>
+              <span class="summary-icon icon-income" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <p class="summary-value" id="totalIncomeValue">${{ "%.2f"|format(summary.total_income) }}</p>
+            <p class="summary-meta">
+              <span id="incomeCountText">{{ summary.income_count }}</span> income transaction(s)
+            </p>
+          </article>
+
+          <article class="summary-card card-expense">
+            <div class="summary-card-top">
+              <span class="summary-label">Total Expenses</span>
+              <span class="summary-icon icon-expense" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 5v14M19 12l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <p class="summary-value" id="totalExpensesValue">${{ "%.2f"|format(summary.total_expenses) }}</p>
+            <p class="summary-meta">
+              <span id="expenseCountText">{{ summary.expense_count }}</span> expense transaction(s)
+            </p>
+          </article>
+
+          <article class="summary-card card-balance">
+            <div class="summary-card-top">
+              <span class="summary-label">Remaining Balance</span>
+              <span class="summary-icon icon-balance" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <p class="summary-value" id="remainingBalanceValue">${{ "%.2f"|format(summary.remaining_balance) }}</p>
+            <p class="summary-meta" id="balanceStatusBadge">
+              {% if summary.remaining_balance >= 0 %}
+                Positive cash flow
+              {% else %}
+                Expenses exceed income
+              {% endif %}
+            </p>
+          </article>
+        </section>
+
+        <!-- Form + Category Breakdown Grid -->
+        <section class="middle-grid">
+          <!-- Add Transaction Form -->
+          <article id="add-transaction" class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Add Transaction</h2>
+                <p class="panel-subtitle">Record a new income or expense entry</p>
+              </div>
+            </div>
+
+            <form id="transactionForm" action="/transactions" method="POST" novalidate>
+              <div class="type-toggle" role="group" aria-label="Transaction Type">
+                <input
+                  type="radio"
+                  name="transaction_type"
+                  id="typeExpense"
+                  value="expense"
+                  checked
+                />
+                <label for="typeExpense" class="type-option">Expense</label>
+
+                <input
+                  type="radio"
+                  name="transaction_type"
+                  id="typeIncome"
+                  value="income"
+                />
+                <label for="typeIncome" class="type-option">Income</label>
+              </div>
+
+              <div class="form-group">
+                <label for="titleInput">Description</label>
+                <input
+                  type="text"
+                  id="titleInput"
+                  name="title"
+                  placeholder="e.g., Grocery shopping or Monthly salary"
+                  maxlength="120"
+                  required
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="amountInput">Amount ($)</label>
+                  <input
+                    type="number"
+                    id="amountInput"
+                    name="amount"
+                    placeholder="0.00"
+                    step="0.01"
+                    min="0.01"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="categoryInput">Category</label>
+                  <select id="categoryInput" name="category" required>
+                    {% for category in categories %}
+                      <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="dateInput">Date</label>
+                <input
+                  type="date"
+                  id="dateInput"
+                  name="transaction_date"
+                  value="{{ today }}"
+                  required
+                />
+              </div>
+
+              <p id="formFeedback" class="form-feedback" role="alert" aria-live="polite"></p>
+
+              <button type="submit" id="submitBtn" class="btn btn-primary btn-full">
+                Save Transaction
+              </button>
+            </form>
+          </article>
+
+          <!-- Expense Breakdown by Category -->
+          <article id="category-breakdown" class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Expense Breakdown by Category</h2>
+                <p class="panel-subtitle">Distribution of your spending across categories</p>
+              </div>
+              <span class="pill pill-navy" id="breakdownTotalPill">${{ "%.2f"|format(summary.total_expenses) }} spent</span>
+            </div>
+
+            <div id="breakdownList" class="breakdown-list">
+              {% for item in category_breakdown %}
+                <div class="breakdown-item">
+                  <div class="breakdown-row">
+                    <div class="breakdown-name">
+                      <span class="category-dot cat-{{ item.category|lower }}"></span>
+                      <span>{{ item.category }}</span>
+                    </div>
+                    <div class="breakdown-values">
+                      <span class="breakdown-amount">${{ "%.2f"|format(item.amount) }}</span>
+                      <span class="breakdown-percent">{{ item.percentage }}%</span>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div
+                      class="progress-fill cat-{{ item.category|lower }}"
+                      style="width: {{ item.percentage }}%"
+                    ></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </article>
+        </section>
+
+        <!-- Transaction History -->
+        <section id="transaction-history" class="panel history-panel">
+          <div class="panel-header history-header">
+            <div>
+              <h2 class="panel-title">Transaction History</h2>
+              <p class="panel-subtitle">Review and manage your recorded transactions</p>
+            </div>
+
+            <div class="history-controls">
+              <div class="filter-tabs" role="group" aria-label="Filter by transaction type">
+                <button type="button" class="filter-tab active" data-type="all">All</button>
+                <button type="button" class="filter-tab" data-type="income">Income</button>
+                <button type="button" class="filter-tab" data-type="expense">Expense</button>
+              </div>
+
+              <select id="filterCategory" class="filter-select" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                {% for category in categories %}
+                  <option value="{{ category }}">{{ category }}</option>
+                {% endfor %}
+              </select>
+
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search description..."
+                aria-label="Search transactions"
+              />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th class="text-right">Amount</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsBody">
+                {% if transactions %}
+                  {% for tx in transactions %}
+                    <tr data-id="{{ tx.id }}">
+                      <td class="cell-date">{{ tx.transaction_date }}</td>
+                      <td class="cell-title">{{ tx.title }}</td>
+                      <td>
+                        <span class="category-badge">{{ tx.category }}</span>
+                      </td>
+                      <td>
+                        <span class="type-badge type-{{ tx.transaction_type }}">
+                          {{ tx.transaction_type|capitalize }}
+                        </span>
+                      </td>
+                      <td class="text-right cell-amount {{ 'amount-income' if tx.transaction_type == 'income' else 'amount-expense' }}">
+                        {{ '+' if tx.transaction_type == 'income' else '-' }}${{ "%.2f"|format(tx.amount) }}
+                      </td>
+                      <td class="text-right">
+                        <button
+                          type="button"
+                          class="btn-delete"
+                          data-delete-id="{{ tx.id }}"
+                          aria-label="Delete {{ tx.title }}"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr class="empty-row">
+                    <td colspan="6">
+                      <div class="empty-state">
+                        <p class="empty-title">No transactions yet</p>
+                        <p class="empty-subtitle">Add your first income or expense using the form above.</p>
+                      </div>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.INITIAL_DASHBOARD = {
+      transactions: {{ transactions|tojson }},
+      categories: {{ categories|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

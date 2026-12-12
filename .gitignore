@@ -1,0 +1,27 @@
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# SQLite database & Flask instance folder
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Test & coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables & IDE files
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
